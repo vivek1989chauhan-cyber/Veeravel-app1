@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>VEERAVEL VETTRIVEL - Artillery Fire Control System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-dark: #0a0f0d;
+            --panel-bg: #141b18;
+            --accent: #4ade80;
+            --accent-dim: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #1e293b;
+            --grid: rgba(74, 222, 128, 0.05);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px var(--accent); }
+            50% { box-shadow: 0 0 20px var(--accent), 0 0 30px var(--accent); }
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(1.2); opacity: 0.8; }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 3px solid var(--accent);
+            background: linear-gradient(180deg, var(--panel-bg) 0%, transparent 100%);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .app-name {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+            animation: glow 2s infinite;
+        }
+
+        .app-subtitle {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        .method-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--info), var(--accent));
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-dark);
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: var(--bg-dark);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .card-title {
+            font-size: 12px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        input, select {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.1);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: var(--bg-dark);
+            border: none;
+            padding: 14px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.secondary {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn.secondary:hover {
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        .btn.info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .phase-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .phase {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            font-size: 10px;
+            border-radius: 4px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            transition: all 0.3s;
+        }
+
+        .phase.active {
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-color: var(--accent);
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        .coordinate-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 4px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent);
+            color: var(--bg-dark);
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .animate-pulse { animation: pulse 2s infinite; }
+        .animate-bounce { animation: bounce 1s infinite; }
+        .animate-shake { animation: shake 0.5s; }
+        .animate-glow { animation: glow 2s infinite; }
+        .animate-slideIn { animation: slideIn 0.5s ease-out; }
+        .animate-slideInRight { animation: slideInRight 0.5s ease-out; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .result-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .result-box:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .result-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            font-family: monospace;
+            transition: all 0.3s;
+        }
+
+        .result-value.changed {
+            animation: pulse 0.5s;
+            color: var(--warning);
+        }
+
+        .result-unit {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .oscar-display {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(20, 27, 24, 1) 100%);
+            border: 2px solid var(--danger);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .oscar-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(239, 68, 68, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+        }
+
+        .oscar-title {
+            color: var(--danger);
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .oscar-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .oscar-box {
+            background: var(--bg-dark);
+            border: 3px solid var(--danger);
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .oscar-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .oscar-box.corrected {
+            animation: glow 1s;
+            border-color: var(--accent);
+        }
+
+        .compass-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--danger);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--danger);
+            background: var(--bg-dark);
+            animation: pulse 2s infinite;
+        }
+
+        .compass-icon.east {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .oscar-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .oscar-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--danger);
+            font-family: monospace;
+            transition: all 0.5s;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .oscar-value.changed {
+            animation: shake 0.5s, glow 1s;
+        }
+
+        .oscar-direction {
+            font-size: 16px;
+            color: var(--danger);
+            font-weight: bold;
+            margin-top: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: bounce 1s infinite;
+        }
+
+        .arrow-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .arrow-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .arrow {
+            width: 60px;
+            height: 60px;
+            position: relative;
+        }
+
+        .arrow-line {
+            position: absolute;
+            background: var(--danger);
+            transition: all 0.5s;
+        }
+
+        .arrow-ns .arrow-line {
+            width: 4px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: arrowPulse 1s infinite;
+        }
+
+        .arrow-ns .arrow-head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid var(--danger);
+            animation: bounce 1s infinite;
+        }
+
+        .arrow-ew .arrow-line {
+            width: 100%;
+            height: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: arrowPulse 1s infinite;
+        }
+
+        .arrow-ew .arrow-head {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 20px solid var(--warning);
+            animation: bounce 1s infinite;
+        }
+
+        .arrow-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .compass-container {
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        #compassCanvas {
+            max-width: 100%;
+            height: auto;
+            animation: fadeIn 1s;
+        }
+
+        .ballistic-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, var(--panel-bg) 100%);
+            border: 1px solid var(--info);
+        }
+
+        .range-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        .range-table th {
+            background: var(--bg-dark);
+            color: var(--accent);
+            padding: 8px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .range-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        .range-table tr:hover td {
+            color: var(--accent);
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        .settings-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: var(--border);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent);
+            transform: translateX(5px);
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        .history-time {
+            color: var(--text-dim);
+            font-size: 10px;
+        }
+
+        .history-coords {
+            font-family: monospace;
+            color: var(--accent);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--panel-bg);
+            border-left: 4px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            transform: translateX(400px);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+            max-width: 300px;
+            animation: slideInRight 0.3s;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        @media (max-width: 480px) {
+            .app-name { font-size: 18px; }
+            .input-row { grid-template-columns: 1fr; }
+            .results-grid { grid-template-columns: 1fr; }
+            .oscar-grid { grid-template-columns: 1fr; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        .explanation-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--info);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .explanation-box h3 {
+            color: var(--info);
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .formula {
+            background: var(--bg-dark);
+            border-left: 3px solid var(--accent);
+            padding: 12px;
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: var(--accent);
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="app-name">VEERAVEL VETTRIVEL</div>
+            <div class="app-subtitle">Advanced Artillery Fire Control System</div>
+            <div class="method-badge">OSCAR 360 + Grid/LatLong</div>
+        </div>
+
+        <div class="explanation-box">
+            <h3>OSCAR 360 Correction Logic (FIXED)</h3>
+            <p><strong>Range (Line) Correction:</strong> Projected onto Gun-Target Line</p>
+            <div class="formula">
+                ADD = FOS is SHORT of Target (increase range)<br>
+                DROP = FOS is OVER Target (decrease range)<br>
+                <br>
+                Range Correction = Target_Range - FOS_Range<br>
+                (positive = ADD, negative = DROP)
+            </div>
+            <p><strong>Lateral Correction:</strong> Perpendicular to Gun-Target Line</p>
+            <div class="formula">
+                LEFT = FOS is LEFT of Gun-Target Line<br>
+                RIGHT = FOS is RIGHT of Gun-Target Line
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('fire')">Fire Mission</button>
+            <button class="tab" onclick="switchTab('ballistic')">Ballistic</button>
+            <button class="tab" onclick="switchTab('settings')">Settings</button>
+        </div>
+
+        <div id="fireTab" class="tab-content active">
+            <div class="card">
+                <div class="card-title">📍 Coordinate System</div>
+                <div class="coordinate-toggle">
+                    <button class="toggle-btn active" onclick="setCoordSystem('grid')" id="btnGrid">Grid Reference (GR)</button>
+                    <button class="toggle-btn" onclick="setCoordSystem('latlong')" id="btnLatLong">Lat/Long (GPS)</button>
+                </div>
+
+                <div id="gridInputs">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Gun Eastings</label>
+                            <input type="number" id="gunEast" placeholder="12345">
+                        </div>
+                        <div class="input-group">
+                            <label>Gun Northings</label>
+                            <input type="number" id="gunNorth" placeholder="67890">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="latlongInputs" class="hidden">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Gun Latitude</label>
+                            <input type="number" id="gunLat" placeholder="12.3456" step="0.0001">
+                        </div>
+                        <div class="input-group">
+                            <label>Gun Longitude</label>
+                            <input type="number" id="gunLong" placeholder="78.9012" step="0.0001">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="phase1" class="card">
+                <div class="phase-indicator">
+                    <div class="phase active">1. Initial</div>
+                    <div class="phase">2. Fall of Shot</div>
+                    <div class="phase">3. OSCAR 360</div>
+                </div>
+
+                <div class="card-title">🎯 Target Position</div>
+                
+                <div id="targetGridInputs">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Target Eastings</label>
+                            <input type="number" id="targetEast" placeholder="12345">
+                        </div>
+                        <div class="input-group">
+                            <label>Target Northings</label>
+                            <input type="number" id="targetNorth" placeholder="67890">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="targetLatLongInputs" class="hidden">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Target Latitude</label>
+                            <input type="number" id="targetLat" placeholder="12.3456" step="0.0001">
+                        </div>
+                        <div class="input-group">
+                            <label>Target Longitude</label>
+                            <input type="number" id="targetLong" placeholder="78.9012" step="0.0001">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-row" style="margin-top: 12px;">
+                    <div class="input-group">
+                        <label>Gun Elevation (m)</label>
+                        <input type="number" id="gunElev" value="150">
+                    </div>
+                    <div class="input-group">
+                        <label>Target Elevation (m)</label>
+                        <input type="number" id="targetElev" value="150">
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculateInitial()">CALCULATE FIRE DATA</button>
+            </div>
+
+            <div id="phase2" class="card hidden">
+                <div class="phase-indicator">
+                    <div class="phase">1. Initial</div>
+                    <div class="phase active">2. Fall of Shot</div>
+                    <div class="phase">3. OSCAR 360</div>
+                </div>
+
+                <div class="card-title">📊 Fire Solution</div>
+                
+                <div class="results-grid">
+                    <div class="result-box">
+                        <div class="result-label">Range</div>
+                        <div class="result-value" id="resRange">0</div>
+                        <div class="result-unit">meters</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Elevation</div>
+                        <div class="result-value" id="resElev">0</div>
+                        <div class="result-unit">degrees</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Azimuth</div>
+                        <div class="result-value" id="resAz">0</div>
+                        <div class="result-unit">mils</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Time of Flight</div>
+                        <div class="result-value" id="resTOF">0</div>
+                        <div class="result-unit">seconds</div>
+                    </div>
+                </div>
+
+                <div class="card-title" style="margin-top: 16px;">💥 Fall of Shot</div>
+                
+                <div id="fosGridInputs">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>FOS Eastings</label>
+                            <input type="number" id="fosEast" placeholder="Actual impact E">
+                        </div>
+                        <div class="input-group">
+                            <label>FOS Northings</label>
+                            <input type="number" id="fosNorth" placeholder="Actual impact N">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="fosLatLongInputs" class="hidden">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>FOS Latitude</label>
+                            <input type="number" id="fosLat" placeholder="Actual lat" step="0.0001">
+                        </div>
+                        <div class="input-group">
+                            <label>FOS Longitude</label>
+                            <input type="number" id="fosLong" placeholder="Actual long" step="0.0001">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn secondary" onclick="backToPhase1()">← Back</button>
+                <button class="btn" onclick="calculateOscar360()">CALCULATE OSCAR 360</button>
+            </div>
+
+            <div id="phase3" class="card hidden">
+                <div class="phase-indicator">
+                    <div class="phase">1. Initial</div>
+                    <div class="phase">2. Fall of Shot</div>
+                    <div class="phase active">3. OSCAR 360</div>
+                </div>
+
+                <div class="compass-container">
+                    <canvas id="compassCanvas" width="300" height="300"></canvas>
+                </div>
+
+                <div class="oscar-display">
+                    <div class="oscar-title">⚡ CORRECTIONS TO APPLY ⚡</div>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-box">
+                            <div class="arrow arrow-ns" id="nsArrow">
+                                <div class="arrow-line"></div>
+                                <div class="arrow-head"></div>
+                            </div>
+                            <div class="arrow-label">RANGE (Line)</div>
+                        </div>
+                        <div class="arrow-box">
+                            <div class="arrow arrow-ew" id="ewArrow">
+                                <div class="arrow-line"></div>
+                                <div class="arrow-head"></div>
+                            </div>
+                            <div class="arrow-label">LATERAL (Deflection)</div>
+                        </div>
+                    </div>
+
+                    <div class="oscar-grid">
+                        <div class="oscar-box" id="nsBox">
+                            <div class="compass-icon">R</div>
+                            <div class="oscar-label">RANGE (Line)</div>
+                            <div class="oscar-value" id="corrNS">0</div>
+                            <div class="oscar-direction" id="corrNSDir">-</div>
+                        </div>
+                        <div class="oscar-box" id="ewBox">
+                            <div class="compass-icon east">L</div>
+                            <div class="oscar-label">LATERAL</div>
+                            <div class="oscar-value" id="corrEW">0</div>
+                            <div class="oscar-direction" id="corrEWDir">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-grid" style="margin-top: 16px;">
+                    <div class="result-box">
+                        <div class="result-label">Corrected Easting</div>
+                        <div class="result-value" id="newEast">0</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Corrected Northing</div>
+                        <div class="result-value" id="newNorth">0</div>
+                    </div>
+                </div>
+
+                <button class="btn secondary" onclick="backToPhase2()">← Back</button>
+                <button class="btn" onclick="applyCorrection()">APPLY & FIRE</button>
+                <button class="btn info" onclick="saveMission()">💾 SAVE MISSION</button>
+            </div>
+        </div>
+
+        <div id="ballisticTab" class="tab-content">
+            <div class="card ballistic-card">
+                <div class="card-title">🎯 Ammunition Selection</div>
+                <div class="input-row">
+                    <div class="input-group full-width">
+                        <label>Projectile Type</label>
+                        <select id="projType" onchange="updateBallistic()">
+                            <option value="he">HE M795 (Standard)</option>
+                            <option value="illum">Illum M485A2</option>
+                            <option value="smoke">Smoke M825A1</option>
+                            <option value="dpicm">DPICM M864</option>
+                            <option value="guided">M982 Excalibur</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Propellant Type</label>
+                        <select id="propType">
+                            <option value="m232">M232A1 (Modular)</option>
+                            <option value="m231">M231 (Zone 8)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Charge Zone</label>
+                        <select id="chargeZone">
+                            <option value="1">1 (Red)</option>
+                            <option value="2">2 (White)</option>
+                            <option value="3">3 (Blue)</option>
+                            <option value="4">4 (Green)</option>
+                            <option value="5">5 (Yellow)</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card ballistic-card">
+                <div class="card-title">📊 Ballistic Coefficients</div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Muzzle Velocity (m/s)</label>
+                        <input type="number" id="muzzleVel" value="827" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Ballistic Coef (C1)</label>
+                        <input type="number" id="ballisticCoef" value="0.395" step="0.001">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Form Factor</label>
+                        <input type="number" id="formFactor" value="1.0" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Drag Function</label>
+                        <select id="dragFunc">
+                            <option value="g1">G1</option>
+                            <option value="g7">G7</option>
+                            <option value="g6">G6</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card ballistic-card">
+                <div class="card-title">📏 Range Table (Current Conditions)</div>
+                <table class="range-table">
+                    <thead>
+                        <tr>
+                            <th>Range (m)</th>
+                            <th>Charge</th>
+                            <th>Elev (°)</th>
+                            <th>TOF (s)</th>
+                            <th>Vel (m/s)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rangeTableBody"></tbody>
+                </table>
+                <button class="btn secondary" onclick="generateRangeTable()" style="margin-top: 12px;">↻ REGENERATE TABLE</button>
+            </div>
+        </div>
+
+        <div id="settingsTab" class="tab-content">
+            <div class="card">
+                <div class="card-title">⚙️ System Configuration</div>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <span>Units System</span>
+                        <select id="unitSystem" onchange="saveSettings()">
+                            <option value="metric">Metric (m, m/s)</option>
+                            <option value="imperial">Imperial (yd, ft/s)</option>
+                            <option value="nato">NATO (m, knots)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <span>Angular Units</span>
+                        <select id="angularUnits" onchange="saveSettings()">
+                            <option value="degrees">Degrees (360°)</option>
+                            <option value="mils">Mils (6400)</option>
+                            <option value="radians">Radians</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <span>Coordinate System</span>
+                        <select id="coordSystem" onchange="saveSettings()">
+                            <option value="mgrs">MGRS (NATO)</option>
+                            <option value="utm">UTM</option>
+                            <option value="latlong">Lat/Long</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <span>Sound Alerts</span>
+                        <div class="toggle active" id="soundToggle" onclick="toggleSetting(this)"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>Auto-Save Missions</span>
+                        <div class="toggle active" id="autoSaveToggle" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📜 Mission History</div>
+                <div class="history-list" id="historyList">
+                    <div class="history-item" style="justify-content: center; color: var(--text-dim);">No missions recorded</div>
+                </div>
+                <button class="btn secondary" onclick="exportMissions()" style="margin-top: 12px;">📤 Export Data</button>
+                <button class="btn danger" onclick="clearHistory()" style="margin-top: 8px;">🗑️ Clear History</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">ℹ️ About VEERAVEL VETTRIVEL</div>
+                <div style="font-size: 12px; color: var(--text-dim); line-height: 1.6;">
+                    <p><strong>Version:</strong> 1.0.0</p>
+                    <p><strong>Features:</strong></p>
+                    <ul style="margin-left: 16px; margin-top: 8px;">
+                        <li>OSCAR 360 correction method (FIXED ADD/DROP logic)</li>
+                        <li>Grid Reference & Lat/Long support</li>
+                        <li>Ballistic tables & ammunition data</li>
+                        <li>Mission history & data export</li>
+                        <li>100% Offline capable</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification">
+        <div id="notifText">Message</div>
+    </div>
+
+    <script>
+        let currentCoordSystem = 'grid';
+        let missionData = {
+            gun: null,
+            target: null,
+            initial: null,
+            fallOfShot: null,
+            oscarCorrection: null
+        };
+        let missionHistory = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadHistory();
+            generateRangeTable();
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        function setCoordSystem(system) {
+            currentCoordSystem = system;
+            document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(system === 'grid' ? 'btnGrid' : 'btnLatLong').classList.add('active');
+            
+            if (system === 'grid') {
+                document.getElementById('gridInputs').classList.remove('hidden');
+                document.getElementById('latlongInputs').classList.add('hidden');
+                document.getElementById('targetGridInputs').classList.remove('hidden');
+                document.getElementById('targetLatLongInputs').classList.add('hidden');
+                document.getElementById('fosGridInputs').classList.remove('hidden');
+                document.getElementById('fosLatLongInputs').classList.add('hidden');
+            } else {
+                document.getElementById('gridInputs').classList.add('hidden');
+                document.getElementById('latlongInputs').classList.remove('hidden');
+                document.getElementById('targetGridInputs').classList.add('hidden');
+                document.getElementById('targetLatLongInputs').classList.remove('hidden');
+                document.getElementById('fosGridInputs').classList.add('hidden');
+                document.getElementById('fosLatLongInputs').classList.remove('hidden');
+            }
+        }
+
+        function latLongToGrid(lat, long) {
+            const easting = Math.floor((long + 180) * 10000);
+            const northing = Math.floor((lat + 90) * 10000);
+            return { e: easting, n: northing };
+        }
+
+        function calculateInitial() {
+            let gun, target;
+
+            if (currentCoordSystem === 'grid') {
+                gun = {
+                    e: parseFloat(document.getElementById('gunEast').value),
+                    n: parseFloat(document.getElementById('gunNorth').value),
+                    el: parseFloat(document.getElementById('gunElev').value) || 0
+                };
+                target = {
+                    e: parseFloat(document.getElementById('targetEast').value),
+                    n: parseFloat(document.getElementById('targetNorth').value),
+                    el: parseFloat(document.getElementById('targetElev').value) || 0
+                };
+            } else {
+                const gunLat = parseFloat(document.getElementById('gunLat').value);
+                const gunLong = parseFloat(document.getElementById('gunLong').value);
+                const tgtLat = parseFloat(document.getElementById('targetLat').value);
+                const tgtLong = parseFloat(document.getElementById('targetLong').value);
+                
+                gun = { ...latLongToGrid(gunLat, gunLong), el: parseFloat(document.getElementById('gunElev').value) || 0 };
+                target = { ...latLongToGrid(tgtLat, tgtLong), el: parseFloat(document.getElementById('targetElev').value) || 0 };
+            }
+
+            if (!gun.e || !gun.n || !target.e || !target.n) {
+                showNotification('Enter all coordinates', 'error');
+                return;
+            }
+
+            missionData.gun = gun;
+            missionData.target = target;
+
+            const dE = target.e - gun.e;
+            const dN = target.n - gun.n;
+            const range = Math.sqrt(dE*dE + dN*dN);
+            
+            let azimuth = Math.atan2(dE, dN) * (6400 / (2 * Math.PI));
+            if (azimuth < 0) azimuth += 6400;
+
+            const charge = selectCharge(range);
+            const elevationMils = calculateElevationMils(range, charge);
+            const elevationDeg = elevationMils * 0.05625;
+            const tof = calculateTOF(range, charge);
+
+            missionData.initial = {
+                range: range,
+                azimuth: azimuth,
+                elevation: elevationDeg,
+                elevationMils: elevationMils,
+                tof: tof,
+                charge: charge
+            };
+
+            animateValue('resRange', Math.round(range));
+            animateValue('resElev', elevationDeg.toFixed(2));
+            animateValue('resAz', Math.round(azimuth));
+            animateValue('resTOF', tof.toFixed(1));
+
+            document.getElementById('phase1').classList.add('hidden');
+            document.getElementById('phase2').classList.remove('hidden');
+            document.getElementById('phase2').classList.add('animate-slideIn');
+            
+            showNotification('Fire solution calculated', 'success');
+        }
+
+        // ============================================
+        // FIXED OSCAR 360 CALCULATION
+        // ============================================
+        function calculateOscar360() {
+            let fos;
+
+            if (currentCoordSystem === 'grid') {
+                fos = {
+                    e: parseFloat(document.getElementById('fosEast').value),
+                    n: parseFloat(document.getElementById('fosNorth').value)
+                };
+            } else {
+                const fosLat = parseFloat(document.getElementById('fosLat').value);
+                const fosLong = parseFloat(document.getElementById('fosLong').value);
+                fos = latLongToGrid(fosLat, fosLong);
+            }
+
+            if (!fos.e || !fos.n) {
+                showNotification('Enter fall of shot coordinates', 'error');
+                return;
+            }
+
+            missionData.fallOfShot = fos;
+
+            const gun = missionData.gun;
+            const target = missionData.target;
+
+            // ============================================
+            // STEP 1: Calculate Gun-Target Line (GTL)
+            // ============================================
+            
+            // Vector from Gun to Target
+            const dE_gt = target.e - gun.e;
+            const dN_gt = target.n - gun.n;
+            const range_gt = Math.sqrt(dE_gt*dE_gt + dN_gt*dN_gt);
+            
+            // Unit vector along GTL (from Gun to Target)
+            const uE = dE_gt / range_gt;
+            const uN = dN_gt / range_gt;
+
+            // ============================================
+            // STEP 2: Project FOS onto GTL
+            // ============================================
+            
+            // Vector from Gun to FOS
+            const dE_gf = fos.e - gun.e;
+            const dN_gf = fos.n - gun.n;
+
+            // Distance from Gun to FOS (projection onto GTL)
+            const dist_gf = dE_gf * uE + dN_gf * uN;
+
+            // ============================================
+            // STEP 3: Calculate TRUE Range Correction (ADD/DROP)
+            // ============================================
+            
+            // Range correction: Target_Range - FOS_Range
+            // POSITIVE = FOS is SHORT of Target = ADD range
+            // NEGATIVE = FOS is OVER Target = DROP range
+            const rangeCorrection = range_gt - dist_gf;
+            
+            // Determine ADD or DROP
+            let rangeDir;
+            if (rangeCorrection > 5) rangeDir = 'ADD';      // FOS is short, need more range
+            else if (rangeCorrection < -5) rangeDir = 'DROP';  // FOS is over, need less range
+            else rangeDir = 'ON';
+
+            // Magnitude of range correction (absolute value for display)
+            const rangeCorrectionMag = Math.abs(rangeCorrection);
+
+            // ============================================
+            // STEP 4: Calculate Lateral Correction (LEFT/RIGHT)
+            // ============================================
+            
+            // Cross product: positive = LEFT of GTL, negative = RIGHT of GTL
+            const cross = dE_gf * uN - dN_gf * uE;
+            const lateralMag = Math.abs(cross);
+            
+            let lateralDir;
+            if (cross > 5) lateralDir = 'LEFT';
+            else if (cross < -5) lateralDir = 'RIGHT';
+            else lateralDir = 'ON';
+
+            // ============================================
+            // STEP 5: Calculate OSCAR 360 components (for reference)
+            // ============================================
+            
+            // North-South difference (for display only)
+            const nsDiff = target.n - fos.n;
+            
+            // East-West difference (for display only)
+            const ewDiff = target.e - fos.e;
+
+            // ============================================
+            // SAVE CORRECTION DATA
+            // ============================================
+            
+            missionData.oscarCorrection = {
+                // TRUE corrections for gunner
+                rangeCorrection: rangeCorrectionMag,
+                rangeDir: rangeDir,           // ADD or DROP
+                lateralCorrection: lateralMag,
+                lateralDir: lateralDir,         // LEFT or RIGHT
+                
+                // OSCAR components for observer reference
+                nsComponent: Math.abs(nsDiff),
+                ewComponent: Math.abs(ewDiff),
+                
+                // New aim point
+                newTarget: { e: target.e, n: target.n }
+            };
+
+            // ============================================
+            // DISPLAY RESULTS
+            // ============================================
+            
+            // Animate the display
+            animateOscarDisplay(rangeDir, lateralDir);
+            
+            // Update Range (Line) correction - NOW CORRECTLY SHOWS ADD/DROP
+            document.getElementById('corrNS').textContent = Math.round(rangeCorrectionMag);
+            document.getElementById('corrNSDir').textContent = rangeDir;
+            
+            // Update Lateral correction - SHOWS LEFT/RIGHT
+            document.getElementById('corrEW').textContent = Math.round(lateralMag);
+            document.getElementById('corrEWDir').textContent = lateralDir;
+            
+            // Update new target coordinates
+            document.getElementById('newEast').textContent = Math.round(target.e);
+            document.getElementById('newNorth').textContent = Math.round(target.n);
+
+            // Draw compass with corrected arrows
+            drawCompass(target, fos, gun, rangeCorrection, rangeDir, lateralDir);
+
+            // Switch to phase 3
+            document.getElementById('phase2').classList.add('hidden');
+            document.getElementById('phase3').classList.remove('hidden');
+            document.getElementById('phase3').classList.add('animate-slideIn');
+            
+            // Show summary notification
+            const summary = `${rangeDir} ${Math.round(rangeCorrectionMag)}m, ${lateralDir} ${Math.round(lateralMag)}m`;
+            showNotification(`Correction: ${summary}`, 'success');
+            
+            console.log('OSCAR 360 Debug:', {
+                gun: gun,
+                target: target,
+                fos: fos,
+                range_gt: range_gt,
+                dist_gf: dist_gf,
+                rangeCorrection: rangeCorrection,
+                rangeDir: rangeDir,
+                cross: cross,
+                lateralDir: lateralDir
+            });
+        }
+
+        function animateOscarDisplay(rangeDir, lateralDir) {
+            const nsBox = document.getElementById('nsBox');
+            const ewBox = document.getElementById('ewBox');
+            const nsArrow = document.getElementById('nsArrow');
+            const ewArrow = document.getElementById('ewArrow');
+
+            nsBox.classList.add('corrected');
+            ewBox.classList.add('corrected');
+
+            // Range arrow: ADD = point forward (away from gun), DROP = point back (toward gun)
+            if (rangeDir === 'ADD') {
+                nsArrow.style.transform = 'rotate(0deg)';      // Point up/forward
+            } else if (rangeDir === 'DROP') {
+                nsArrow.style.transform = 'rotate(180deg)';   // Point down/back
+            } else {
+                nsArrow.style.transform = 'rotate(90deg)';    // Neutral
+            }
+
+            // Lateral arrow: LEFT = point left, RIGHT = point right
+            if (lateralDir === 'LEFT') {
+                ewArrow.style.transform = 'rotate(180deg)';   // Point left
+            } else if (lateralDir === 'RIGHT') {
+                ewArrow.style.transform = 'rotate(0deg)';     // Point right
+            } else {
+                ewArrow.style.transform = 'rotate(90deg)';    // Neutral
+            }
+
+            setTimeout(() => {
+                nsBox.classList.remove('corrected');
+                ewBox.classList.remove('corrected');
+            }, 1000);
+        }
+
+        function drawCompass(target, fos, gun, rangeCorrection, rangeDir, lateralDir) {
+            const canvas = document.getElementById('compassCanvas');
+            const ctx = canvas.getContext('2d');
+            const cx = 150;
+            const cy = 150;
+            
+            ctx.clearRect(0, 0, 300, 300);
+
+            // Draw outer ring
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 120, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Draw North indicator
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('N', cx, cy - 130);
+            
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + 100);
+            ctx.lineTo(cx, cy - 100);
+            ctx.stroke();
+
+            // Draw Gun-Target Line
+            const dE_gt = target.e - gun.e;
+            const dN_gt = target.n - gun.n;
+            const angle_gt = Math.atan2(-dN_gt, dE_gt); // Canvas Y is inverted
+            
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(cx - 80 * Math.cos(angle_gt), cy - 80 * Math.sin(angle_gt));
+            ctx.lineTo(cx + 80 * Math.cos(angle_gt), cy + 80 * Math.sin(angle_gt));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // GTL label
+            ctx.fillStyle = '#4ade80';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('GTL', cx + 85 * Math.cos(angle_gt), cy + 85 * Math.sin(angle_gt));
+
+            // Calculate FOS position relative to Target for display
+            const scale = 0.5;
+            const relFosE = (fos.e - target.e) * scale;
+            const relFosN = -(fos.n - target.n) * scale; // Invert Y for canvas
+
+            // Draw Target (center)
+            ctx.shadowColor = '#4ade80';
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('TGT', cx + 15, cy - 15);
+
+            // Draw Fall of Shot
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 15;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(cx + relFosE, cy + relFosN, 10, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText('FOS', cx + relFosE + 15, cy + relFosN - 15);
+
+            // Draw correction arrow from FOS to Target
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 5]);
+            ctx.lineDashOffset = -Date.now() / 20;
+            
+            ctx.beginPath();
+            ctx.moveTo(cx + relFosE, cy + relFosN);
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Arrowhead
+            const angle = Math.atan2(-relFosN, -relFosE);
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx - 15 * Math.cos(angle - 0.3), cy - 15 * Math.sin(angle - 0.3));
+            ctx.lineTo(cx - 15 * Math.cos(angle + 0.3), cy - 15 * Math.sin(angle + 0.3));
+            ctx.fill();
+
+            // Draw correction labels
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 12px sans-serif';
+            
+            // Range correction label
+            const midX = (cx + relFosE + cx) / 2;
+            const midY = (cy + relFosN + cy) / 2;
+            ctx.fillText(`${rangeDir} ${Math.abs(Math.round(rangeCorrection))}m`, midX + 10, midY);
+
+            // Lateral correction label
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillText(lateralDir, cx + relFosE/2, cy + relFosN/2 - 10);
+        }
+
+        function animateValue(id, value) {
+            const el = document.getElementById(id);
+            el.classList.add('changed');
+            el.textContent = value;
+            setTimeout(() => el.classList.remove('changed'), 500);
+        }
+
+        function selectCharge(range) {
+            if (range < 3000) return 1;
+            if (range < 6000) return 2;
+            if (range < 9000) return 3;
+            if (range < 12000) return 4;
+            if (range < 15000) return 5;
+            if (range < 18000) return 6;
+            if (range < 21000) return 7;
+            return 8;
+        }
+
+        function calculateElevationMils(range, charge) {
+            const baseElev = (range / (charge * 2500)) * 100;
+            return Math.min(Math.max(baseElev, 50), 1200);
+        }
+
+        function calculateTOF(range, charge) {
+            const avgVel = 300 + (charge * 60);
+            return range / avgVel;
+        }
+
+        function updateBallistic() {
+            generateRangeTable();
+        }
+
+        function generateRangeTable() {
+            const tbody = document.getElementById('rangeTableBody');
+            tbody.innerHTML = '';
+            
+            const ranges = [1000, 2000, 4000, 6000, 8000, 10000, 12000, 15000, 18000, 20000];
+            
+            ranges.forEach((range, index) => {
+                const charge = selectCharge(range);
+                const elev = calculateElevationMils(range, charge) * 0.05625;
+                const tof = calculateTOF(range, charge);
+                const vel = 827 - (range / 1000) * 20;
+                
+                const row = document.createElement('tr');
+                row.style.animationDelay = (index * 0.05) + 's';
+                row.className = 'animate-slideIn';
+                row.innerHTML = `
+                    <td>${range}</td>
+                    <td>${charge}S</td>
+                    <td>${elev.toFixed(1)}°</td>
+                    <td>${tof.toFixed(1)}</td>
+                    <td>${Math.round(vel)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function backToPhase1() {
+            document.getElementById('phase2').classList.add('hidden');
+            document.getElementById('phase1').classList.remove('hidden');
+        }
+
+        function backToPhase2() {
+            document.getElementById('phase3').classList.add('hidden');
+            document.getElementById('phase2').classList.remove('hidden');
+        }
+
+        function applyCorrection() {
+            const newTarget = missionData.oscarCorrection.newTarget;
+            missionData.target = newTarget;
+            
+            const gun = missionData.gun;
+            const dE = newTarget.e - gun.e;
+            const dN = newTarget.n - gun.n;
+            const range = Math.sqrt(dE*dE + dN*dN);
+            
+            let azimuth = Math.atan2(dE, dN) * (6400 / (2 * Math.PI));
+            if (azimuth < 0) azimuth += 6400;
+
+            const charge = selectCharge(range);
+            const elevationDeg = calculateElevationMils(range, charge) * 0.05625;
+
+            missionData.initial = {
+                range: range,
+                azimuth: azimuth,
+                elevation: elevationDeg,
+                charge: charge
+            };
+
+            document.getElementById('resRange').textContent = Math.round(range);
+            document.getElementById('resElev').textContent = elevationDeg.toFixed(2);
+            document.getElementById('resAz').textContent = Math.round(azimuth);
+
+            if (currentCoordSystem === 'grid') {
+                document.getElementById('fosEast').value = '';
+                document.getElementById('fosNorth').value = '';
+            } else {
+                document.getElementById('fosLat').value = '';
+                document.getElementById('fosLong').value = '';
+            }
+
+            backToPhase2();
+            showNotification('Correction applied', 'success');
+        }
+
+        function saveMission() {
+            const mission = {
+                id: Date.now(),
+                time: new Date().toLocaleString(),
+                coordSystem: currentCoordSystem,
+                gun: missionData.gun,
+                target: missionData.target,
+                initial: missionData.initial,
+                oscarCorrection: missionData.oscarCorrection
+            };
+
+            missionHistory.unshift(mission);
+            if (missionHistory.length > 50) missionHistory.pop();
+            
+            localStorage.setItem('veeravel_history', JSON.stringify(missionHistory));
+            renderHistory();
+            showNotification('Mission saved to history', 'success');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (missionHistory.length === 0) {
+                list.innerHTML = '<div class="history-item" style="justify-content: center; color: var(--text-dim);">No missions recorded</div>';
+                return;
+            }
+
+            list.innerHTML = missionHistory.map(m => `
+                <div class="history-item" onclick="loadMission(${m.id})">
+                    <div>
+                        <div style="color: var(--accent); font-weight: bold;">${m.coordSystem.toUpperCase()}</div>
+                        <div class="history-time">${m.time}</div>
+                    </div>
+                    <div class="history-coords">
+                        ${Math.round(m.initial?.range || 0)}m / ${m.oscarCorrection ? m.oscarCorrection.rangeDir + '/' + m.oscarCorrection.lateralDir : 'INITIAL'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('veeravel_history');
+            if (saved) {
+                missionHistory = JSON.parse(saved);
+                renderHistory();
+            }
+        }
+
+        function loadMission(id) {
+            const mission = missionHistory.find(m => m.id === id);
+            if (!mission) return;
+
+            missionData = {
+                gun: mission.gun,
+                target: mission.target,
+                initial: mission.initial,
+                fallOfShot: null,
+                oscarCorrection: mission.oscarCorrection
+            };
+
+            if (mission.coordSystem === 'grid') {
+                setCoordSystem('grid');
+                document.getElementById('gunEast').value = mission.gun.e;
+                document.getElementById('gunNorth').value = mission.gun.n;
+                document.getElementById('targetEast').value = mission.target.e;
+                document.getElementById('targetNorth').value = mission.target.n;
+            }
+
+            showNotification('Mission loaded', 'success');
+        }
+
+        function clearHistory() {
+            if (confirm('Clear all mission history?')) {
+                missionHistory = [];
+                localStorage.removeItem('veeravel_history');
+                renderHistory();
+                showNotification('History cleared', 'warning');
+            }
+        }
+
+        function exportMissions() {
+            const data = {
+                app: 'VEERAVEL VETTRIVEL',
+                version: '1.0.0',
+                exportDate: new Date().toISOString(),
+                missions: missionHistory
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `veeravel_missions_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Missions exported', 'success');
+        }
+
+        function saveSettings() {
+            const settings = {
+                units: document.getElementById('unitSystem').value,
+                angular: document.getElementById('angularUnits').value,
+                coordSystem: document.getElementById('coordSystem').value,
+                sound: document.getElementById('soundToggle').classList.contains('active'),
+                autoSave: document.getElementById('autoSaveToggle').classList.contains('active')
+            };
+            localStorage.setItem('veeravel_settings', JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('veeravel_settings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                document.getElementById('unitSystem').value = settings.units || 'metric';
+                document.getElementById('angularUnits').value = settings.angular || 'degrees';
+                document.getElementById('coordSystem').value = settings.coordSystem || 'mgrs';
+                
+                if (!settings.sound) document.getElementById('soundToggle').classList.remove('active');
+                if (!settings.autoSave) document.getElementById('autoSaveToggle').classList.remove('active');
+            }
+        }
+
+        function toggleSetting(el) {
+            el.classList.toggle('active');
+            saveSettings();
+        }
+
+        function showNotification(text, type = 'success') {
+            const notif = document.getElementById('notification');
+            const notifText = document.getElementById('notifText');
+            
+            notifText.textContent = text;
+            notif.className = 'notification show ' + type;
+            
+            if (type === 'error') notif.style.borderLeftColor = 'var(--danger)';
+            else if (type === 'warning') notif.style.borderLeftColor = 'var(--warning)';
+            else notif.style.borderLeftColor = 'var(--accent)';
+            
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+
+        function resetAll() {
+            missionData = { gun: null, target: null, initial: null, fallOfShot: null, oscarCorrection: null };
+            document.querySelectorAll('input').forEach(i => i.value = '');
+            document.getElementById('phase3').classList.add('hidden');
+            document.getElementById('phase2').classList.add('hidden');
+            document.getElementById('phase1').classList.remove('hidden');
+            showNotification('New mission started', 'success');
+        }
+    </script>
+</body>
+</html>
